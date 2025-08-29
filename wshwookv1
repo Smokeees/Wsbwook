@@ -1,0 +1,174 @@
+-- Configuration
+local WEBHOOK1 = "https://ptb.discord.com/api/webhooks/1406997780836384798/eVvLeKqyoE0WdhObkc4KmvfbgqrtvCQZt0AfNiGSzuMiptjV_VtPi7pO2cV295O-K7L3" -- กรณีทำสคริปgetgenv().Webhookurl
+
+-- Player Data
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Username = LocalPlayer.Name -- ดึงชื่อ LocalPlayer
+
+-- Utility Functions
+local function getPlayerCount()
+    local count = 0
+    for _ in pairs(game:GetService("Players"):GetPlayers()) do
+        count = count + 1
+    end
+    return count
+end
+
+local function safeGetText(path)
+    local success, value = pcall(function()
+        if path and path.Text then
+            return path.Text
+        else
+            return nil
+        end
+    end)
+    return success and value or "N/A"
+end
+
+local function sendWebhook(url, description, fields)
+    local success, response = pcall(function()
+        local data = {
+            ["username"] = "Webhook-BewPakornShop", --ชื่อหัวข้อ ส่วน avatar_urlเป็นรูปกลมๆอะด้านซ้าย
+            ["avatar_url"] = "https://media.discordapp.net/attachments/494144281775177728/1411050635796807741/464460185_1087093010088998_8221008023049509167_n.jpg?ex=68b33ecf&is=68b1ed4f&hm=771b72602e674d8a0e6aae61b74bd3692c50a1375b3b8578944202e9cd51b1ce&=&format=webp&width=960&height=960",
+            ["embeds"] = {
+                {
+                    ["description"] = description,
+                    ["color"] = tonumber(0x00FC09),
+                    ["type"] = "rich",
+                    ["fields"] = fields,
+                    ["footer"] = { ["text"] = "bewpakorn.rdcw.xyz" },
+                    ["timestamp"] = DateTime.now():ToIsoDate()
+                }
+            }
+        }
+        local newdata = game:GetService("HttpService"):JSONEncode(data)
+        local headers = { ["content-type"] = "application/json" }
+        local request = http_request or request or HttpPost or syn.request
+        request({ Url = url, Body = newdata, Method = "POST", Headers = headers })
+    end)
+    if success then
+        print("Webhook sent successfully to " .. url)
+    else
+        warn("Webhook failed for " .. url .. ": " .. tostring(response))
+    end
+end
+
+local playerName = Username
+local diamondCount = safeGetText(LocalPlayer.PlayerGui.Interface.DiamondCount.Count)
+
+local function getDayCounter()
+    local success, dayCounterElement = pcall(function()
+        return LocalPlayer.PlayerGui.Interface:FindFirstChild("DayCounter")
+    end)
+    
+    if success and dayCounterElement then
+        return safeGetText(dayCounterElement)
+    else
+        return "N/A"
+    end
+end
+
+-- ใช้งาน
+local dayCounter = getDayCounter() -- หรือ getDayCounterSafe()
+
+local PlayersMin = getPlayerCount()
+local JobId = tostring(game.JobId)
+local JoinServer = 'game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, \'' .. JobId .. '\')'
+
+-- Debug: Check GUI Paths
+print("Player Name: " .. Username)
+print("Diamond Count: " .. tostring(diamondCount))
+print("Day Counter: " .. tostring(dayCounter))
+
+-- ตารางสำหรับจับคู่ rbxassetid กับชื่อคลาส
+local classIcons = {
+    ["rbxassetid://135633157563830"] = "Ranger",
+    ["rbxassetid://97386835202419"] = "Medic",
+    ["rbxassetid://73936653507715"] = "Assassin",
+    ["rbxassetid://78364585181925"] = "Camper",
+    ["rbxassetid://73363116997639"] = "Scavenger",
+    ["rbxassetid://79711709548842"] = "Cook",
+    ["rbxassetid://78403700557380"] = "Lumberjack",
+    ["rbxassetid://138290785520683"] = "Brawler",
+    ["rbxassetid://74370257772495"] = "Hunter",
+    ["rbxassetid://95302596292756"] = "Decorator",
+    ["rbxassetid://95656352227404"] = "Alien",
+    ["rbxassetid://125715545693683"] = "Cyborg",
+    ["rbxassetid://124568166703850"] = "Farmer",
+    ["rbxassetid://99166988801158"] = "Blacksmith",
+    ["rbxassetid://94769153922188"] = "Base Defender",
+    ["rbxassetid://109047281598240"] = "Berserker",
+    ["rbxassetid://112998730830796"] = "Fisherman",
+    ["rbxassetid://137652128127625"] = "Pyromaniac",
+    ["rbxassetid://111775851263448"] = "Poison Master"
+}
+
+-- ฟังก์ชันสำหรับตรวจสอบและคืนชื่อคลาส (ใช้ LocalPlayer แทน hardcode)
+local function getClassName()
+    local className = "N/A"
+
+    -- วิธีที่ 1: ตรวจสอบ WinsGui.Badge.Image ของ LocalPlayer
+    local success, badgeImage = pcall(function()
+        return workspace[Username].HumanoidRootPart.WinsGui.Badge.Image
+    end)
+    if success and badgeImage and classIcons[badgeImage] then
+        className = classIcons[badgeImage]
+        print("Found class from WinsGui.Badge.Image: " .. className)
+        return className
+    else
+        print("No matching class found for WinsGui.Badge.Image: " .. tostring(badgeImage))
+    end
+    
+    if success and badgeImage and classIcons[badgeImage] then
+        className = classIcons[badgeImage]
+        print("Found class from Character.ClassIconGui.ClassIcon.Image: " .. className)
+        return className
+    else
+        print("No matching class found for Character.ClassIconGui.ClassIcon.Image: " .. tostring(badgeImage))
+    end
+
+    return className
+end
+
+-- ดึง ClassName
+local ClassName = getClassName()
+
+-- Webhook Payload for Player Data
+local fields = {
+    {
+        ["name"] = "[👤] Player Name",
+        ["value"] = '```' .. playerName .. '```',
+        ["inline"] = true
+    },
+    {
+        ["name"] = "[💎] Diamond Count",
+        ["value"] = '```' .. (diamondCount ~= "N/A" and diamondCount or "Not Found") .. '```',
+        ["inline"] = true
+    },
+    {
+        ["name"] = "[🕒] Day Counter",
+        ["value"] = '```' .. (dayCounter ~= "N/A" and dayCounter or "Not Found") .. '```',
+        ["inline"] = true
+    },
+    {
+        ["name"] = "[🤴] Class Name",
+        ["value"] = '```' .. ClassName .. '```',
+        ["inline"] = true
+    },
+    {
+        ["name"] = "[👥] Players Active",
+        ["value"] = '```' .. PlayersMin .. '/5```'
+    },
+    {
+        ["name"] = "[📃] JobID",
+        ["value"] = '```' .. JobId .. '```'
+    },
+    {
+        ["name"] = "[📁] Join Server",
+        ["value"] = '```' .. JoinServer .. '```'
+    }
+}
+
+-- ส่ง Webhook
+sendWebhook(WEBHOOK1, "**__99 Night in the Forest 🌏 บริการรับฟาร์ม การันตีเพชร__**", fields)
