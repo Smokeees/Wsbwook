@@ -160,14 +160,14 @@ local fields = {
         ["name"] = "[👥] Players Active",
         ["value"] = '```' .. PlayersMin .. '/5```'
     },
-    {
-        ["name"] = "[📃] JobID",
-        ["value"] = '```' .. JobId .. '```'
-    },
-    {
-        ["name"] = "[📁] Join Server",
-        ["value"] = '```' .. JoinServer .. '```'
-    }
+    --{
+        --["name"] = "[📃] JobID",
+        --["value"] = '```' .. JobId .. '```'
+    --},
+    --{
+        --["name"] = "[📁] Join Server",
+        --["value"] = '```' .. JoinServer .. '```'
+    --}
 }
 
 -- ส่ง Webhook
